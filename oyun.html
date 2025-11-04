@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topu Yakala Oyunu</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #222; color: white; text-align: center; }
+  #oyunAlani { position: relative; width: 100vw; height: 100vh; }
+  #oyuncu, #top {
+    position: absolute;
+    border-radius: 50%;
+  }
+  #oyuncu {
+    width: 50px; height: 50px;
+    background: dodgerblue;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #top {
+    width: 30px; height: 30px;
+    background: crimson;
+    top: 0; left: 50%;
+  }
+</style>
+</head>
+<body>
+  <div id="oyunAlani">
+    <div id="oyuncu"></div>
+    <div id="top"></div>
+  </div>
+  <h2>Skor: <span id="skor">0</span></h2>
+
+<script>
+  const oyuncu = document.getElementById('oyuncu');
+  const top = document.getElementById('top');
+  const skorYazi = document.getElementById('skor');
+
+  let skor = 0;
+  let oyuncuX = window.innerWidth / 2 - 25;
+  let topX = Math.random() * (window.innerWidth - 30);
+  let topY = 0;
+  let hiz = 3;
+
+  document.addEventListener('mousemove', e => {
+    oyuncuX = e.clientX - 25;
+    oyuncu.style.left = oyuncuX + 'px';
+  });
+
+  function oyunDongusu() {
+    topY += hiz;
+    top.style.top = topY + 'px';
+    top.style.left = topX + 'px';
+
+    // çarpışma kontrolü
+    const oyuncuRect = oyuncu.getBoundingClientRect();
+    const topRect = top.getBoundingClientRect();
+    if (
+      topRect.bottom >= oyuncuRect.top &&
+      topRect.left < oyuncuRect.right &&
+      topRect.right > oyuncuRect.left
+    ) {
+      skor++;
+      skorYazi.textContent = skor;
+      topY = 0;
+      topX = Math.random() * (window.innerWidth - 30);
+      hiz += 0.3; // oyun zorlaşsın
+    }
+
+    // top aşağı düştüyse sıfırla
+    if (topY > window.innerHeight) {
+      alert('Oyun bitti! Skor: ' + skor);
+      document.location.reload();
+    }
+
+    requestAnimationFrame(oyunDongusu);
+  }
+
+  oyunDongusu();
+</script>
+</body>
+</html>
